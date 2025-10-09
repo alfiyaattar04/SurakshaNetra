@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTheme } from '../context/ThemeContext';
-import LanguageSwitcher from './LanguageSwitcher';
 
 const Layout = ({ children }) => {
   const location = useLocation();
@@ -42,10 +41,7 @@ const Layout = ({ children }) => {
                 </div>
               </div>
             </div>
-            <div className="flex items-center space-x-3">
-              {/* Language Switcher */}
-              <LanguageSwitcher />
-              
+            <div className="flex items-center space-x-4">
               {/* Theme Toggle Button - Enhanced */}
               <button
                 onClick={toggleTheme}
