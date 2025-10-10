@@ -8,7 +8,6 @@ import MapView from './pages/MapView';
 import Platforms from './pages/Platforms';
 import Reports from './pages/Reports';
 import Settings from './pages/Settings';
-import DarkWebMonitor from './pages/DarkWebMonitor';
 
 function App() {
   return (
@@ -19,7 +18,6 @@ function App() {
           <Route path="/live" element={<LiveMonitor />} />
           <Route path="/incidents" element={<Incidents />} />
           <Route path="/map" element={<MapView />} />
-          <Route path="/darkweb" element={<DarkWebMonitor />} />
           <Route path="/reports" element={<Reports />} />
           <Route path="/platforms" element={<Platforms />} />
           <Route path="/settings" element={<Settings />} />

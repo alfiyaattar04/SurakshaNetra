@@ -109,9 +109,6 @@ $seedData = Read-Host "Do you want to seed initial data? (y/n)"
 if ($seedData -eq "y") {
     Write-Host "Seeding historical data..." -ForegroundColor Green
     docker-compose exec -T backend python seed_historical_data.py
-    
-    Write-Host "Seeding dark web data..." -ForegroundColor Green
-    docker-compose exec -T backend python seed_darkweb_data.py
 }
 
 # Display access information

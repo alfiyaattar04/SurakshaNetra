@@ -12,7 +12,6 @@ const Layout = ({ children }) => {
     { name: 'Live Monitor', path: '/live', icon: '🔴' },
     { name: 'Incidents', path: '/incidents', icon: '🚨' },
     { name: 'Map View', path: '/map', icon: '🗺️' },
-    { name: 'Dark Web Monitor', path: '/darkweb', icon: '🕵️' },
     { name: 'Reports', path: '/reports', icon: '📋' },
     { name: 'Platforms', path: '/platforms', icon: '🌐' },
     { name: 'Settings', path: '/settings', icon: '⚙️' },

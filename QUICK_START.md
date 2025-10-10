@@ -75,7 +75,6 @@ docker-compose exec backend python init_db.py
 
 # (Optional) Seed sample data
 docker-compose exec backend python seed_historical_data.py
-docker-compose exec backend python seed_darkweb_data.py
 ```
 
 ---

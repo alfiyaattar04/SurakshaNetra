@@ -24,8 +24,7 @@ CORS(app)
 from models.incident import Incident
 from models.platform import Platform
 from models.sector import Sector
-from models.darkweb_threat import DarkWebThreat
-from routes import incidents, platforms, analytics, scrapers, realtime, reports, darkweb
+from routes import incidents, platforms, analytics, scrapers, realtime, reports
 
 # Register blueprints
 app.register_blueprint(incidents.bp)
@@ -34,7 +33,6 @@ app.register_blueprint(analytics.bp)
 app.register_blueprint(scrapers.bp)
 app.register_blueprint(realtime.bp)
 app.register_blueprint(reports.bp)
-app.register_blueprint(darkweb.bp)
 
 @app.route('/')
 def index():
@@ -44,7 +42,7 @@ def index():
         'version': '2.1.0',
         'status': 'operational',
         'timezone': 'IST (UTC+5:30)',
-        'features': ['real-time tracking', 'location mapping', 'live updates', 'IST timezone', 'dark web monitoring'],
+        'features': ['real-time tracking', 'location mapping', 'live updates', 'IST timezone'],
         'timestamp': get_ist_timestamp()
     })
 

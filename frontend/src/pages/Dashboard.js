@@ -10,8 +10,6 @@ const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000/api';
 const Dashboard = () => {
   const [dashboardData, setDashboardData] = useState(null);
   const [stats, setStats] = useState(null);
-  const [darkWebStats, setDarkWebStats] = useState(null);
-  const [darkWebThreats, setDarkWebThreats] = useState([]);
   const [loading, setLoading] = useState(true);
   const [timeRange, setTimeRange] = useState(30);
 
@@ -29,16 +27,12 @@ const Dashboard = () => {
   const fetchData = async () => {
     try {
       setLoading(true);
-      const [dashResponse, statsResponse, darkWebStatsResponse, darkWebDashResponse] = await Promise.all([
+      const [dashResponse, statsResponse] = await Promise.all([
         getDashboardData(timeRange),
-        getIncidentStats(),
-        axios.get(`${API_URL}/darkweb/stats?days=${timeRange}`),
-        axios.get(`${API_URL}/darkweb/dashboard`)
+        getIncidentStats()
       ]);
       setDashboardData(dashResponse.data);
       setStats(statsResponse.data);
-      setDarkWebStats(darkWebStatsResponse.data);
-      setDarkWebThreats(darkWebDashResponse.data.critical_alerts || []);
     } catch (error) {
       console.error('Error fetching dashboard data:', error);
     } finally {
@@ -89,7 +83,7 @@ const Dashboard = () => {
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
           title="Total Incidents"
           value={dashboardData?.summary?.total_incidents || 0}
@@ -101,12 +95,6 @@ const Dashboard = () => {
           value={dashboardData?.summary?.critical_incidents || 0}
           icon="⚠️"
           color="red"
-        />
-        <StatCard
-          title="Dark Web Threats"
-          value={darkWebStats?.total_threats || 0}
-          icon="🕵️"
-          color="purple"
         />
         <StatCard
           title="Active Platforms"
@@ -194,66 +182,6 @@ const Dashboard = () => {
           </ResponsiveContainer>
         </div>
       </div>
-
-      {/* Dark Web Intelligence Section */}
-      {darkWebThreats.length > 0 && (
-        <div className="bg-gradient-to-br from-purple-900 to-indigo-900 dark:from-purple-950 dark:to-indigo-950 rounded-lg shadow-2xl p-6 border-2 border-purple-500">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center space-x-3">
-              <span className="text-3xl">🕵️</span>
-              <div>
-                <h3 className="text-xl font-bold text-white">Dark Web Intelligence</h3>
-                <p className="text-purple-200 text-sm">Critical threats detected from dark web monitoring</p>
-              </div>
-            </div>
-            <a
-              href="/darkweb"
-              className="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg text-sm font-medium transition-colors"
-            >
-              View All →
-            </a>
-          </div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-            <div className="bg-white/10 backdrop-blur-sm rounded-lg p-4 border border-white/20">
-              <div className="text-3xl font-bold text-red-400">{darkWebStats?.critical_threats || 0}</div>
-              <div className="text-purple-200 text-sm mt-1">Critical Alerts</div>
-            </div>
-            <div className="bg-white/10 backdrop-blur-sm rounded-lg p-4 border border-white/20">
-              <div className="text-3xl font-bold text-orange-400">{darkWebStats?.high_severity_threats || 0}</div>
-              <div className="text-purple-200 text-sm mt-1">High Severity</div>
-            </div>
-            <div className="bg-white/10 backdrop-blur-sm rounded-lg p-4 border border-white/20">
-              <div className="text-3xl font-bold text-green-400">{darkWebStats?.verified_threats || 0}</div>
-              <div className="text-purple-200 text-sm mt-1">Verified Threats</div>
-            </div>
-          </div>
-
-          <div className="space-y-3">
-            {darkWebThreats.slice(0, 3).map((threat) => (
-              <div key={threat.id} className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-lg p-4 hover:bg-white/10 transition-colors">
-                <div className="flex items-start justify-between">
-                  <div className="flex-1">
-                    <div className="flex items-center space-x-2 mb-2">
-                      <span className="px-2 py-1 bg-red-500/20 border border-red-500 text-red-300 rounded text-xs font-bold">
-                        CRITICAL
-                      </span>
-                      <span className="text-purple-300 text-xs">{threat.source_type}</span>
-                    </div>
-                    <h4 className="text-white font-semibold mb-1">{threat.title}</h4>
-                    <p className="text-purple-200 text-sm line-clamp-2">{threat.description}</p>
-                    <div className="flex items-center space-x-4 mt-2 text-xs text-purple-300">
-                      <span>🎯 {threat.target_sector}</span>
-                      <span>📊 Risk: {threat.risk_score}/10</span>
-                      <span>⚡ {threat.urgency_level}</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
 
       {/* Recent Critical Incidents */}
       <div className="bg-white dark:bg-slate-800 rounded-lg shadow dark:shadow-slate-900/50 p-6 border border-gray-100 dark:border-slate-700">

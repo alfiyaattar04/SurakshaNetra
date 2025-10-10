@@ -112,9 +112,6 @@ read -p "Do you want to seed initial data? (y/n): " seed_data
 if [ "$seed_data" = "y" ]; then
     echo -e "${GREEN}Seeding historical data...${NC}"
     docker-compose exec -T backend python seed_historical_data.py
-    
-    echo -e "${GREEN}Seeding dark web data...${NC}"
-    docker-compose exec -T backend python seed_darkweb_data.py
 fi
 
 # Display access information
