@@ -1,0 +1,46 @@
+# Platform.sh Configuration
+# This file configures deployment on Platform.sh
+
+name: surakshanet ra
+
+type: python:3.10
+
+relationships:
+    database: "db:postgresql"
+    redis: "cache:redis"
+
+web:
+    locations:
+        "/":
+            root: "backend"
+            passthru: true
+            allow: false
+            rules:
+                '^/':
+                    allow: true
+
+    commands:
+        start: |
+            cd backend
+            gunicorn -w 4 -b 0.0.0.0:$PORT --timeout 120 app:app
+
+disk: 2048
+
+mounts:
+    'backend/instance':
+        source: local
+        source_path: instance
+
+hooks:
+    build: |
+        cd backend
+        pip install -r requirements.txt
+        pip install gunicorn
+    
+    deploy: |
+        cd backend
+        python init_db.py
+
+variables:
+    env:
+        FLASK_ENV: 'production'
