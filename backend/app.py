@@ -24,7 +24,8 @@ CORS(app)
 from models.incident import Incident
 from models.platform import Platform
 from models.sector import Sector
-from routes import incidents, platforms, analytics, scrapers, realtime, reports
+from routes import incidents, platforms, analytics, scrapers, realtime, reports, security_scanner, dashboard
+from routes.email_routes import email_bp
 
 # Register blueprints
 app.register_blueprint(incidents.bp)
@@ -33,6 +34,9 @@ app.register_blueprint(analytics.bp)
 app.register_blueprint(scrapers.bp)
 app.register_blueprint(realtime.bp)
 app.register_blueprint(reports.bp)
+app.register_blueprint(security_scanner.bp)
+app.register_blueprint(email_bp, url_prefix='/api/email')
+app.register_blueprint(dashboard.bp)
 
 @app.route('/')
 def index():

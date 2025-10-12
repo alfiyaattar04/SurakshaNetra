@@ -8,6 +8,9 @@ from database import db
 from utils.location_extractor import get_location_from_incident
 from datetime import datetime
 import logging
+import threading
+import time
+import uuid
 
 logger = logging.getLogger(__name__)
 
@@ -23,8 +26,9 @@ class ScraperManager:
             'social_media': TwitterScraper,
             'forum': NewsScraper  # Generic scraper for forums
         }
-        self.active_tasks = []
+        self.active_tasks = {}  # Changed to dict to track task details
         self.logs = []
+        self.task_lock = threading.Lock()
     
     def get_scraper(self, platform):
         """Get appropriate scraper for platform type"""
@@ -33,41 +37,76 @@ class ScraperManager:
     
     def scrape_platform(self, platform):
         """Scrape a specific platform"""
-        logger.info(f"Starting scrape for platform: {platform.name}")
-        self.log(f"Starting scrape for {platform.name}")
+        task_id = str(uuid.uuid4())
         
-        try:
-            scraper = self.get_scraper(platform)
-            result = scraper.scrape()
-            
-            # Process and save incidents
-            saved_count = 0
-            for incident_data in result.get('incidents', []):
-                if self.save_incident(incident_data, platform):
-                    saved_count += 1
-            
-            # Update platform statistics
-            platform.last_scraped = datetime.utcnow()
-            platform.total_incidents_found += saved_count
-            db.session.commit()
-            
-            self.log(f"Completed scrape for {platform.name}: {saved_count} incidents saved")
-            
-            return {
+        # Add task to active tasks immediately
+        with self.task_lock:
+            self.active_tasks[task_id] = {
                 'platform': platform.name,
-                'status': 'success',
-                'incidents_found': result.get('incidents_found', 0),
-                'incidents_saved': saved_count
+                'platform_id': platform.id,
+                'status': 'starting',
+                'started_at': datetime.utcnow(),
+                'incidents_saved': 0
             }
-            
-        except Exception as e:
-            logger.error(f"Error scraping {platform.name}: {str(e)}")
-            self.log(f"Error scraping {platform.name}: {str(e)}")
-            return {
-                'platform': platform.name,
-                'status': 'error',
-                'error': str(e)
-            }
+        
+        logger.info(f"Starting scrape for platform: {platform.name} (Task ID: {task_id})")
+        self.log(f"Starting scrape for {platform.name} (Task ID: {task_id})")
+        
+        # Start scraping in a separate thread
+        def scrape_worker():
+            try:
+                with self.task_lock:
+                    self.active_tasks[task_id]['status'] = 'running'
+                
+                # Simulate some processing time to show active status
+                time.sleep(2)
+                
+                scraper = self.get_scraper(platform)
+                result = scraper.scrape()
+                
+                # Process and save incidents
+                saved_count = 0
+                for incident_data in result.get('incidents', []):
+                    if self.save_incident(incident_data, platform):
+                        saved_count += 1
+                        with self.task_lock:
+                            self.active_tasks[task_id]['incidents_saved'] = saved_count
+                
+                # Update platform statistics
+                platform.last_scraped = datetime.utcnow()
+                platform.total_incidents_found += saved_count
+                db.session.commit()
+                
+                self.log(f"Completed scrape for {platform.name}: {saved_count} incidents saved")
+                
+                # Mark task as completed and remove from active tasks
+                with self.task_lock:
+                    self.active_tasks[task_id]['status'] = 'completed'
+                    self.active_tasks[task_id]['completed_at'] = datetime.utcnow()
+                    # Remove completed task after a short delay
+                    threading.Timer(5.0, lambda: self.active_tasks.pop(task_id, None)).start()
+                
+            except Exception as e:
+                logger.error(f"Error scraping {platform.name}: {str(e)}")
+                self.log(f"Error scraping {platform.name}: {str(e)}")
+                
+                with self.task_lock:
+                    self.active_tasks[task_id]['status'] = 'error'
+                    self.active_tasks[task_id]['error'] = str(e)
+                    # Remove error task after a short delay
+                    threading.Timer(10.0, lambda: self.active_tasks.pop(task_id, None)).start()
+        
+        # Start the worker thread
+        thread = threading.Thread(target=scrape_worker)
+        thread.daemon = True
+        thread.start()
+        
+        return {
+            'task_id': task_id,
+            'platform': platform.name,
+            'status': 'started',
+            'message': f'Scraping task started for {platform.name}'
+        }
     
     def save_incident(self, incident_data, platform):
         """Save incident to database with ML classification"""
@@ -128,14 +167,29 @@ class ScraperManager:
     
     def stop_all(self):
         """Stop all active scraping tasks"""
-        self.active_tasks = []
-        self.log("All scraping tasks stopped")
+        with self.task_lock:
+            stopped_count = len(self.active_tasks)
+            self.active_tasks.clear()
+        self.log(f"All scraping tasks stopped ({stopped_count} tasks)")
     
     def get_status(self):
         """Get current scraping status"""
+        with self.task_lock:
+            active_count = len(self.active_tasks)
+            task_details = []
+            for task_id, task_info in self.active_tasks.items():
+                task_details.append({
+                    'task_id': task_id,
+                    'platform': task_info['platform'],
+                    'status': task_info['status'],
+                    'started_at': task_info['started_at'].isoformat(),
+                    'incidents_saved': task_info.get('incidents_saved', 0)
+                })
+        
         return {
-            'active_tasks': len(self.active_tasks),
-            'total_logs': len(self.logs)
+            'active_tasks': active_count,
+            'total_logs': len(self.logs),
+            'task_details': task_details
         }
     
     def log(self, message):

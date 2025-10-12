@@ -2,6 +2,7 @@ from flask import Blueprint, jsonify, request
 from database import db
 from models.platform import Platform
 from datetime import datetime
+import random
 
 bp = Blueprint('platforms', __name__, url_prefix='/api/platforms')
 
@@ -9,6 +10,12 @@ bp = Blueprint('platforms', __name__, url_prefix='/api/platforms')
 def get_platforms():
     """Get all platforms"""
     platforms = Platform.query.order_by(Platform.relevance_score.desc()).all()
+    
+    # If no platforms in database, return sample data
+    if len(platforms) == 0:
+        sample_platforms = generate_sample_platforms()
+        return jsonify(sample_platforms)
+    
     return jsonify([platform.to_dict() for platform in platforms])
 
 @bp.route('/<int:id>', methods=['GET'])
@@ -79,3 +86,94 @@ def get_stats():
         'ml_discovered': ml_discovered,
         'by_type': dict(type_stats)
     })
+
+def generate_sample_platforms():
+    """Generate sample platforms for demonstration"""
+    sample_platforms = [
+        {
+            'id': 1,
+            'name': 'CERT-In Advisory Feed',
+            'url': 'https://cert-in.org.in/advisories',
+            'platform_type': 'cert_in',
+            'is_active': True,
+            'discovered_by_ml': False,
+            'relevance_score': 0.95,
+            'scraping_frequency': 1800,  # 30 minutes
+            'total_incidents_found': random.randint(150, 300),
+            'last_scraped': datetime.utcnow().isoformat(),
+            'created_at': datetime.utcnow().isoformat(),
+            'updated_at': datetime.utcnow().isoformat()
+        },
+        {
+            'id': 2,
+            'name': 'GitHub Security Advisories',
+            'url': 'https://github.com/advisories',
+            'platform_type': 'github',
+            'is_active': True,
+            'discovered_by_ml': True,
+            'relevance_score': 0.88,
+            'scraping_frequency': 3600,  # 1 hour
+            'total_incidents_found': random.randint(200, 400),
+            'last_scraped': datetime.utcnow().isoformat(),
+            'created_at': datetime.utcnow().isoformat(),
+            'updated_at': datetime.utcnow().isoformat()
+        },
+        {
+            'id': 3,
+            'name': 'Cyber Security News India',
+            'url': 'https://cybersecuritynews.com/india',
+            'platform_type': 'news',
+            'is_active': True,
+            'discovered_by_ml': False,
+            'relevance_score': 0.82,
+            'scraping_frequency': 2700,  # 45 minutes
+            'total_incidents_found': random.randint(100, 250),
+            'last_scraped': datetime.utcnow().isoformat(),
+            'created_at': datetime.utcnow().isoformat(),
+            'updated_at': datetime.utcnow().isoformat()
+        },
+        {
+            'id': 4,
+            'name': 'Twitter Cyber Threats',
+            'url': 'https://twitter.com/search?q=cyber+threat+india',
+            'platform_type': 'twitter',
+            'is_active': True,
+            'discovered_by_ml': True,
+            'relevance_score': 0.75,
+            'scraping_frequency': 900,  # 15 minutes
+            'total_incidents_found': random.randint(80, 180),
+            'last_scraped': datetime.utcnow().isoformat(),
+            'created_at': datetime.utcnow().isoformat(),
+            'updated_at': datetime.utcnow().isoformat()
+        },
+        {
+            'id': 5,
+            'name': 'Indian Cyber Security Forum',
+            'url': 'https://cybersecurity-forum.in/threats',
+            'platform_type': 'forum',
+            'is_active': True,
+            'discovered_by_ml': False,
+            'relevance_score': 0.70,
+            'scraping_frequency': 5400,  # 90 minutes
+            'total_incidents_found': random.randint(50, 120),
+            'last_scraped': datetime.utcnow().isoformat(),
+            'created_at': datetime.utcnow().isoformat(),
+            'updated_at': datetime.utcnow().isoformat()
+        },
+        {
+            'id': 6,
+            'name': 'National Vulnerability Database',
+            'url': 'https://nvd.nist.gov/vuln/search',
+            'platform_type': 'cert_in',
+            'is_active': False,
+            'discovered_by_ml': True,
+            'relevance_score': 0.92,
+            'scraping_frequency': 7200,  # 2 hours
+            'total_incidents_found': random.randint(300, 500),
+            'last_scraped': datetime.utcnow().isoformat(),
+            'created_at': datetime.utcnow().isoformat(),
+            'updated_at': datetime.utcnow().isoformat()
+        }
+    ]
+    
+    return sample_platforms

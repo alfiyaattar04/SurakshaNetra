@@ -29,12 +29,16 @@ export const getPlatformStats = () => api.get('/platforms/stats');
 export const getDashboardData = (days = 30) => api.get('/analytics/dashboard', { params: { days } });
 export const getTrends = () => api.get('/analytics/trends');
 export const getSectorAnalysis = () => api.get('/analytics/sectors');
-export const getAPTAnalysis = () => api.get('/analytics/apt-groups');
+export const getAttackTypesAnalysis = () => api.get('/analytics/attack-types');
 
 // Scrapers API
 export const startScraping = (platformId = null) => api.post('/scrapers/start', { platform_id: platformId });
 export const stopScraping = () => api.post('/scrapers/stop');
 export const getScraperStatus = () => api.get('/scrapers/status');
 export const getScraperLogs = (limit = 100) => api.get('/scrapers/logs', { params: { limit } });
+
+// Security Scanner API
+export const scanWebsite = (url) => api.post('/security/scan', { url });
+export const quickSecurityCheck = (url) => api.post('/security/quick-check', { url });
 
 export default api;

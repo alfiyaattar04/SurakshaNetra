@@ -154,7 +154,57 @@ CITY_COORDS = {
     'Amritsar': {'state': 'Punjab', 'lat': 31.6340, 'lon': 74.8723},
 }
 
-PLATFORMS = ['CERT-In', 'GitHub Security', 'The Hacker News', 'BleepingComputer', 'SecurityWeek', 'Twitter', 'Threat Intelligence']
+# Source platforms with their corresponding URL patterns
+PLATFORM_SOURCES = {
+    'CERT-In': {
+        'name': 'CERT-In',
+        'urls': [
+            'https://cert-in.org.in/s2cMainServlet?pageid=PUBVLNOTES01&VLCODE=CIVN-2024-',
+            'https://cert-in.org.in/s2cMainServlet?pageid=PUBADVISORY&VLCODE=CIAD-2024-',
+            'https://cert-in.org.in/s2cMainServlet?pageid=PUBVLNOTES01&VLCODE=CIVN-2024-'
+        ]
+    },
+    'The Hacker News': {
+        'name': 'The Hacker News',
+        'urls': [
+            'https://thehackernews.com/2024/10/cybersecurity-incident-',
+            'https://thehackernews.com/2024/09/data-breach-alert-',
+            'https://thehackernews.com/2024/10/malware-campaign-'
+        ]
+    },
+    'BleepingComputer': {
+        'name': 'BleepingComputer',
+        'urls': [
+            'https://www.bleepingcomputer.com/news/security/ransomware-attack-',
+            'https://www.bleepingcomputer.com/news/security/data-breach-',
+            'https://www.bleepingcomputer.com/news/security/phishing-campaign-'
+        ]
+    },
+    'SecurityWeek': {
+        'name': 'SecurityWeek',
+        'urls': [
+            'https://www.securityweek.com/cyber-attack-targets-',
+            'https://www.securityweek.com/data-breach-affects-',
+            'https://www.securityweek.com/malware-discovered-'
+        ]
+    },
+    'Cybersecurity News': {
+        'name': 'Cybersecurity News',
+        'urls': [
+            'https://cybersecuritynews.com/incident-report-',
+            'https://cybersecuritynews.com/security-breach-',
+            'https://cybersecuritynews.com/threat-alert-'
+        ]
+    },
+    'Security Monitor': {
+        'name': 'Security Monitor',
+        'urls': [
+            'https://securitymonitor.in/incident/',
+            'https://securitymonitor.in/breach-report/',
+            'https://securitymonitor.in/threat-analysis/'
+        ]
+    }
+}
 
 def generate_historical_incidents(months=6, incidents_per_week=10):
     """Generate historical incidents for the past N months"""
@@ -201,11 +251,25 @@ def generate_historical_incidents(months=6, incidents_per_week=10):
             days_old = (end_date - incident_date).days
             is_active = days_old < 7 and random.random() > 0.3
             
+            # Generate realistic source URL and platform
+            platform_key = random.choice(list(PLATFORM_SOURCES.keys()))
+            platform_data = PLATFORM_SOURCES[platform_key]
+            source_platform = platform_data['name']
+            
+            # Generate realistic source URL
+            base_url = random.choice(platform_data['urls'])
+            if platform_key == 'CERT-In':
+                source_url = f"{base_url}{random.randint(1000, 9999)}"
+            else:
+                # Create URL-friendly slug from title
+                url_slug = title.lower().replace(' ', '-').replace(',', '').replace('(', '').replace(')', '')[:50]
+                source_url = f"{base_url}{url_slug}-{random.randint(100, 999)}"
+            
             incident = {
                 'title': title,
                 'description': description,
-                'source_url': f'https://example.com/incident/{incident_id}',
-                'source_platform': random.choice(PLATFORMS),
+                'source_url': source_url,
+                'source_platform': source_platform,
                 'incident_type': template['incident_type'],
                 'severity': severity,
                 'sector': template['sector'],
@@ -238,22 +302,22 @@ def generate_historical_incidents(months=6, incidents_per_week=10):
 def seed_database():
     """Seed the database with historical data"""
     with app.app_context():
-        print("🌱 Starting database seeding...")
+        print("Starting database seeding...")
         
         # Check if data already exists
         existing_count = Incident.query.count()
         if existing_count > 50:
-            print(f"⚠️  Database already has {existing_count} incidents.")
+            print(f"Database already has {existing_count} incidents.")
             response = input("Do you want to add more historical data? (yes/no): ")
             if response.lower() != 'yes':
-                print("❌ Seeding cancelled.")
+                print("Seeding cancelled.")
                 return
         
         # Generate incidents for past 6 months
-        print("📊 Generating historical incidents (past 6 months)...")
+        print("Generating historical incidents (past 6 months)...")
         incidents_data = generate_historical_incidents(months=6, incidents_per_week=12)
         
-        print(f"💾 Saving {len(incidents_data)} incidents to database...")
+        print(f"Saving {len(incidents_data)} incidents to database...")
         
         saved_count = 0
         for incident_data in incidents_data:
@@ -264,23 +328,23 @@ def seed_database():
                 
                 if saved_count % 50 == 0:
                     db.session.commit()
-                    print(f"   ✓ Saved {saved_count}/{len(incidents_data)} incidents...")
+                    print(f"   Saved {saved_count}/{len(incidents_data)} incidents...")
             except Exception as e:
-                print(f"   ✗ Error saving incident: {str(e)}")
+                print(f"   Error saving incident: {str(e)}")
                 db.session.rollback()
         
         # Final commit
         db.session.commit()
         
-        print(f"\n✅ Successfully seeded {saved_count} historical incidents!")
-        print("\n📈 Database Statistics:")
+        print(f"\nSuccessfully seeded {saved_count} historical incidents!")
+        print("\nDatabase Statistics:")
         print(f"   Total Incidents: {Incident.query.count()}")
         print(f"   Active Incidents: {Incident.query.filter_by(is_active=True).count()}")
         print(f"   Critical Incidents: {Incident.query.filter_by(severity='critical').count()}")
         print(f"   Verified Incidents: {Incident.query.filter_by(is_verified=True).count()}")
         
         # Stats by sector
-        print("\n📊 By Sector:")
+        print("\nBy Sector:")
         sectors = db.session.query(
             Incident.sector,
             db.func.count(Incident.id)
@@ -289,7 +353,7 @@ def seed_database():
             print(f"   {sector}: {count}")
         
         # Stats by city
-        print("\n🗺️  Top Cities:")
+        print("\nTop Cities:")
         cities = db.session.query(
             Incident.city,
             db.func.count(Incident.id)
@@ -297,8 +361,8 @@ def seed_database():
         for city, count in cities:
             print(f"   {city}: {count}")
         
-        print("\n🎉 Database seeding complete!")
-        print("💡 You can now use this data to:")
+        print("\nDatabase seeding complete!")
+        print("You can now use this data to:")
         print("   - Train ML models")
         print("   - Test analytics features")
         print("   - Demonstrate the dashboard")

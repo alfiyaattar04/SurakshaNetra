@@ -20,11 +20,128 @@ body:not(.dark) {
 body.dark {
   background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
   background-attachment: fixed;
+  color: #f1f5f9; /* Ensure text is light in dark mode */
 }
 
 /* Dark mode enhancements */
 body.dark {
   color-scheme: dark;
+}
+
+/* Ensure all text is visible in dark mode */
+.dark * {
+  color: inherit;
+}
+
+/* Fix specific text visibility issues */
+.dark h1, .dark h2, .dark h3, .dark h4, .dark h5, .dark h6 {
+  color: #f1f5f9 !important;
+}
+
+.dark p, .dark span, .dark div {
+  color: inherit;
+}
+
+/* Ensure buttons and interactive elements are visible */
+.dark button {
+  color: inherit;
+}
+
+/* Fix form elements in dark mode */
+.dark input, .dark select, .dark textarea {
+  background-color: #334155;
+  color: #f1f5f9;
+  border-color: #475569;
+}
+
+.dark input::placeholder {
+  color: #94a3b8;
+}
+
+/* Fix table text in dark mode */
+.dark table, .dark th, .dark td {
+  color: #f1f5f9;
+}
+
+/* Fix link colors in dark mode */
+.dark a {
+  color: #60a5fa;
+}
+
+.dark a:hover {
+  color: #93c5fd;
+}
+
+/* Enhanced dark mode text visibility - Allow Tailwind dark: classes to take precedence */
+
+.dark .text-gray-800 {
+  color: #e2e8f0 !important;
+}
+
+.dark .text-gray-700 {
+  color: #cbd5e1 !important;
+}
+
+.dark .text-gray-600 {
+  color: #94a3b8 !important;
+}
+
+.dark .text-gray-500 {
+  color: #64748b !important;
+}
+
+/* Ensure gradient text works in dark mode */
+.dark .bg-clip-text.text-transparent {
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+/* Fix card titles and content in dark mode */
+.dark .bg-white {
+  background-color: #1e293b !important;
+}
+
+.dark .border-gray-100 {
+  border-color: #334155 !important;
+}
+
+.dark .border-gray-200 {
+  border-color: #475569 !important;
+}
+
+.dark .border-gray-300 {
+  border-color: #64748b !important;
+}
+
+/* Fix dropdown and select elements */
+.dark select option {
+  background-color: #334155;
+  color: #f1f5f9;
+}
+
+/* Fix modal and overlay text */
+.dark .fixed {
+  color: #f1f5f9;
+}
+
+/* Ensure all text in dark cards is visible */
+.dark .bg-slate-800 * {
+  color: inherit;
+}
+
+.dark .bg-slate-700 * {
+  color: inherit;
+}
+
+/* Fix any remaining text visibility issues */
+.dark .text-black {
+  color: #f1f5f9 !important;
+}
+
+/* Ensure stat cards and dashboard elements are visible */
+.dark .shadow {
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3), 0 4px 6px -2px rgba(0, 0, 0, 0.2);
 }
 
 /* Smooth scrollbar for dark mode */

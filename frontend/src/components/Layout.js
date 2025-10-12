@@ -11,8 +11,10 @@ const Layout = ({ children }) => {
     { name: 'Dashboard', path: '/', icon: '📊' },
     { name: 'Live Monitor', path: '/live', icon: '🔴' },
     { name: 'Incidents', path: '/incidents', icon: '🚨' },
-    { name: 'Map View', path: '/map', icon: '🗺️' },
     { name: 'Reports', path: '/reports', icon: '📋' },
+    { name: 'Map View', path: '/map', icon: '🗺️' },
+    { name: 'Security Scanner', path: '/security-scanner', icon: '🔍' },
+    { name: 'Ethical Hackers', path: '/ethical-hackers', icon: '👨‍💻' },
     { name: 'Platforms', path: '/platforms', icon: '🌐' },
     { name: 'Settings', path: '/settings', icon: '⚙️' },
   ];
@@ -58,12 +60,6 @@ const Layout = ({ children }) => {
                   </div>
                 </div>
               </button>
-              <div className="hidden sm:flex items-center space-x-2 px-3 py-1 rounded-lg bg-primary-50 dark:bg-slate-700">
-                <span className="text-sm font-medium text-primary-700 dark:text-primary-300">NCIIPC</span>
-              </div>
-              <div className="h-10 w-10 rounded-full bg-gradient-to-br from-primary-500 to-blue-600 flex items-center justify-center text-white font-bold shadow-lg hover:shadow-glow transition-all cursor-pointer">
-                A
-              </div>
             </div>
           </div>
         </div>
@@ -101,8 +97,8 @@ const Layout = ({ children }) => {
         )}
 
         {/* Main Content */}
-        <main className={`pt-20 ${sidebarOpen ? 'ml-64' : 'ml-0'} transition-all duration-300 min-h-screen overflow-x-hidden`}>
-          <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-[1600px] pt-0 pb-4">
+        <main className={`pt-20 ${sidebarOpen ? 'ml-64' : 'ml-0'} transition-all duration-300 min-h-screen overflow-x-hidden w-full`}>
+          <div className="w-full px-4 sm:px-6 lg:px-8 pt-0 pb-4">
             {children}
           </div>
         </main>
