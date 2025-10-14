@@ -1,32 +1,62 @@
 # SurakshaNetra Setup Guide
 
-## Quick Setup (5 minutes)
+## Prerequisites
 
-### Step 1: Backend Setup
+- **Python 3.8+** (Recommended: Python 3.12)
+- **Node.js 16+** (Recommended: Node.js 20)
+- **npm** or **yarn**
+- **Git** (for cloning repository)
+
+## Quick Installation
+
+### Method 1: Simple Setup (Recommended)
+
+```bash
+# 1. Clone repository
+git clone <repository-url>
+cd SurakshaNetra
+
+# 2. Backend setup
+cd backend
+pip install Flask Flask-CORS Flask-SQLAlchemy requests python-dotenv
+python app.py
+
+# 3. Frontend setup (new terminal)
+cd frontend
+npm install
+npm start
+```
+
+### Method 2: Complete Installation
+
+#### 1. Clone the Repository
+
+```bash
+git clone <repository-url>
+cd SurakshaNetra
+```
+
+#### 2. Backend Setup
 
 ```bash
 cd backend
 
-# Create virtual environment
+# Create virtual environment (optional but recommended)
 python -m venv venv
-
-# Activate it
 venv\Scripts\activate  # Windows
-source venv/bin/activate  # Linux/Mac
+# source venv/bin/activate  # Linux/Mac
 
-# Install dependencies
-pip install -r requirements.txt
+# Install essential dependencies
+pip install Flask==3.0.0 Flask-CORS==4.0.0 Flask-SQLAlchemy==3.1.1 requests==2.31.0 python-dotenv==1.0.0
 
-# Run complete setup (creates database + seeds 6 months of data)
-python setup_surakshanet ra.py
+# Optional: Install all dependencies
+# pip install -r requirements.txt
 
-# Start backend server
+# Start the backend server
 python app.py
 ```
 
-Backend will run on `http://localhost:5000`
-
-### Step 2: Frontend Setup
+#### 3. Frontend Setup
 
 ```bash
 cd frontend
@@ -38,59 +68,89 @@ npm install
 npm start
 ```
 
-Frontend will run on `http://localhost:3000`
+#### 4. Database Initialization (Optional)
 
----
+```bash
+cd backend
+python seed_data.py
+```
 
-## What Gets Created
+## Access Points
 
-### Database
-- **Location**: `backend/instance/cyber_incidents.db`
-- **Tables**: Incidents, Platforms, Sectors
-- **Data**: ~300 historical incidents (6 months)
+- **Frontend Application**: http://localhost:3000 (or http://localhost:3001)
+- **Backend API**: http://localhost:5000
+- **API Health Check**: http://localhost:5000/health
 
-### Features Available
-1. **Dashboard** - Statistics overview
-2. **Live Monitor** - Real-time incident feed
-3. **Map View** - Geographic visualization
-4. **Reports** - PDF/Excel generation
-5. **Analytics** - Charts and trends
-6. **Settings** - Theme and preferences
+## Configuration
 
----
+### Backend Environment (.env)
+
+Create `.env` file in backend directory:
+
+```env
+DATABASE_URL=sqlite:///cyber_incidents.db
+SECRET_KEY=your-secret-key-here
+FLASK_ENV=development
+
+# Email configuration (optional)
+EMAIL_USER=your-email@gmail.com
+EMAIL_PASS=your-app-password
+```
+
+### Frontend Configuration
+
+No additional configuration required for development. API endpoints are automatically configured.
+
+## Database Setup
+
+### Automatic Setup
+- Database is created automatically on first run
+- Sample data (312 incidents) is available
+- No manual database setup required
+
+### Manual Database Reset
+```bash
+cd backend
+rm cyber_incidents.db  # Delete existing database
+python seed_data.py    # Create new database with sample data
+```
 
 ## Troubleshooting
 
 ### Backend Issues
 
-**Port 5000 already in use?**
-```python
-# Edit backend/app.py, line 70
-app.run(debug=True, host='0.0.0.0', port=5001)  # Change port
+#### Python/Flask Errors
+```bash
+# Check Python version
+python --version
+
+# Verify Flask installation
+python -c "import flask; print(flask.__version__)"
+
+# Check if port 5000 is available
+netstat -an | findstr :5000
 ```
 
-**Database errors?**
+#### Import Errors
 ```bash
-# Delete and recreate database
-rm backend/instance/cyber_incidents.db
-python backend/setup_surakshanet ra.py
+# Install missing dependencies
+pip install Flask Flask-CORS Flask-SQLAlchemy requests python-dotenv
+
+# Check current directory
+pwd  # Should be in backend directory
 ```
 
-**Missing dependencies?**
+#### Database Issues
 ```bash
-pip install -r requirements.txt
+# Reset database
+rm cyber_incidents.db
+python app.py  # Will recreate database
+python seed_data.py  # Add sample data
 ```
 
 ### Frontend Issues
 
-**Port 3000 already in use?**
-- You'll be prompted to use another port automatically
-
-**API connection errors?**
-- Ensure backend is running on port 5000
-- Check `frontend/src/services/api.js` has correct API URL
-
-**Module not found?**
+#### Node.js/npm Errors
 ```bash
 rm -rf node_modules package-lock.json
 npm install

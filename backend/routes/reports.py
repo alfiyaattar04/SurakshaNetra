@@ -1,17 +1,45 @@
 from flask import Blueprint, jsonify, request
 from database import db
 from models.incident import Incident
-from utils.report_generator import ReportGenerator
 from datetime import datetime, timedelta
 
 bp = Blueprint('reports', __name__, url_prefix='/api/reports')
+
+def generate_incident_summary(incident):
+    """Generate a simple incident summary"""
+    return {
+        'id': incident.id,
+        'title': incident.title,
+        'description': incident.description,
+        'severity': incident.severity,
+        'sector': incident.sector,
+        'location': f"{incident.city}, {incident.state}" if incident.city else incident.state or 'India',
+        'created_at': incident.created_at.isoformat() if incident.created_at else None,
+        'threat_level': calculate_threat_level(incident)
+    }
+
+def calculate_threat_level(incident):
+    """Calculate threat level for an incident"""
+    severity_scores = {'critical': 10, 'high': 7, 'medium': 5, 'low': 3}
+    base_score = severity_scores.get(incident.severity, 3)
+    
+    # Adjust for verification and activity
+    if incident.is_verified:
+        base_score += 2
+    if incident.is_active:
+        base_score += 3
+        
+    return {
+        'score': min(base_score, 10),
+        'level': 'Critical' if base_score >= 9 else 'High' if base_score >= 7 else 'Medium' if base_score >= 5 else 'Low'
+    }
 
 @bp.route('/incident/<int:id>', methods=['GET'])
 def get_incident_report(id):
     """Get readable report for a specific incident"""
     incident = Incident.query.get_or_404(id)
     
-    report = ReportGenerator.generate_incident_summary(incident)
+    report = generate_incident_summary(incident)
     
     return jsonify({
         'report': report,
@@ -40,7 +68,13 @@ def get_daily_report():
         Incident.created_at < end_of_day
     ).all()
     
-    report = ReportGenerator.generate_daily_report(incidents)
+    # Generate daily report
+    report = {
+        'date': target_date.strftime('%Y-%m-%d'),
+        'total_incidents': len(incidents),
+        'incidents': [generate_incident_summary(inc) for inc in incidents],
+        'summary': f"Total of {len(incidents)} incidents detected on {target_date.strftime('%B %d, %Y')}"
+    }
     
     return jsonify(report)
 
@@ -70,7 +104,7 @@ def get_weekly_report():
     # Get top incidents
     top_incidents = sorted(
         incidents,
-        key=lambda x: ReportGenerator._calculate_threat_level(x)['score'],
+        key=lambda x: calculate_threat_level(x)['score'],
         reverse=True
     )[:10]
     
@@ -80,7 +114,7 @@ def get_weekly_report():
         'total_incidents': len(incidents),
         'daily_breakdown': daily_counts,
         'top_threats': [
-            ReportGenerator.generate_incident_summary(inc) for inc in top_incidents
+            generate_incident_summary(inc) for inc in top_incidents
         ],
         'summary': f"Total of {len(incidents)} incidents detected this week.",
         'trend': 'increasing' if len(incidents) > 50 else 'stable'
@@ -128,7 +162,7 @@ def get_sector_report(sector_name):
         'incident_types': by_type,
         'affected_locations': locations,
         'recent_incidents': [
-            ReportGenerator.generate_incident_summary(inc)
+            generate_incident_summary(inc)
             for inc in sorted(incidents, key=lambda x: x.created_at, reverse=True)[:5]
         ],
         'risk_assessment': _assess_sector_risk(incidents, by_severity),
@@ -163,7 +197,7 @@ def get_location_report(location_name):
         'period': f'Last {days} days',
         'total_incidents': len(incidents),
         'incidents': [
-            ReportGenerator.generate_incident_summary(inc) for inc in incidents
+            generate_incident_summary(inc) for inc in incidents
         ]
     }
     
@@ -194,7 +228,7 @@ def get_executive_summary():
     # Top threats
     top_threats = sorted(
         incidents,
-        key=lambda x: ReportGenerator._calculate_threat_level(x)['score'],
+        key=lambda x: calculate_threat_level(x)['score'],
         reverse=True
     )[:3]
     
@@ -215,7 +249,7 @@ def get_executive_summary():
                 'severity': inc.severity,
                 'sector': inc.sector,
                 'location': f"{inc.city}, {inc.state}" if inc.city else inc.state or 'India',
-                'threat_level': ReportGenerator._calculate_threat_level(inc)
+                'threat_level': calculate_threat_level(inc)
             }
             for inc in top_threats
         ],

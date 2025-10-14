@@ -5,7 +5,7 @@ from .news_scraper import NewsScraper
 from ml_models.incident_classifier import incident_classifier
 from models.incident import Incident
 from database import db
-from utils.location_extractor import get_location_from_incident
+# Location extraction functionality moved inline
 from datetime import datetime
 import logging
 import threading
@@ -13,6 +13,30 @@ import time
 import uuid
 
 logger = logging.getLogger(__name__)
+
+def get_location_from_incident(incident_data):
+    """Simple location extraction from incident data"""
+    # Default Indian cities for location extraction
+    indian_cities = ['Delhi', 'Mumbai', 'Bangalore', 'Chennai', 'Kolkata', 'Hyderabad', 'Pune', 'Ahmedabad']
+    
+    title = incident_data.get('title', '').lower()
+    description = incident_data.get('description', '').lower()
+    
+    for city in indian_cities:
+        if city.lower() in title or city.lower() in description:
+            return {
+                'city': city,
+                'state': 'India',  # Simplified for now
+                'country': 'India',
+                'is_india_related': True
+            }
+    
+    return {
+        'city': None,
+        'state': 'India',
+        'country': 'India',
+        'is_india_related': True
+    }
 
 class ScraperManager:
     """Manages all scraping operations"""

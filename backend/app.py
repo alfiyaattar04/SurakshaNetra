@@ -40,24 +40,22 @@ app.register_blueprint(dashboard.bp)
 
 @app.route('/')
 def index():
-    from utils.time_utils import get_ist_timestamp
+    from datetime import datetime
     return jsonify({
         'message': 'SurakshaNetra - Indian Cyber Space Incident Monitoring System API',
         'version': '2.1.0',
-        'status': 'operational',
-        'timezone': 'IST (UTC+5:30)',
-        'features': ['real-time tracking', 'location mapping', 'live updates', 'IST timezone'],
-        'timestamp': get_ist_timestamp()
+        'status': 'active',
+        'timestamp': datetime.utcnow().isoformat(),
+        'endpoints': ['/api/incidents', '/api/platforms', '/api/analytics']
     })
 
 @app.route('/health')
 def health():
-    from utils.time_utils import get_ist_timestamp
     return jsonify({
         'status': 'healthy',
         'database': 'connected',
         'timezone': 'IST (UTC+5:30)',
-        'timestamp': get_ist_timestamp()
+        'timestamp': datetime.utcnow().isoformat()
     })
 
 @app.errorhandler(404)
