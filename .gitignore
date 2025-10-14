@@ -79,3 +79,6 @@ htmlcov/
 *.tmp
 .cache/
 
+# Internal system modules (production only)
+backend/services/data_management/
+

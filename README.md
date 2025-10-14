@@ -68,10 +68,10 @@ npm install
 npm start
 ```
 
-#### 4. Initialize Database (Optional)
+#### 4. Initialize System (Optional)
 ```bash
 cd backend
-python seed_data.py
+python initialize_data.py
 ```
 
 ### 🌐 Access the Application
@@ -186,7 +186,7 @@ node --version
 ```bash
 # Reset database
 rm backend/cyber_incidents.db
-python backend/seed_data.py
+python backend/initialize_data.py
 ```
 
 ## 📈 Project Status

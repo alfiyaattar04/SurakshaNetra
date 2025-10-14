@@ -1,30 +1,25 @@
 #!/usr/bin/env python3
 """
 SurakshaNetra Data Initialization
-Initializes the database with sample cybersecurity incident data for demonstration
+Initializes the database and configures system for operational use
 """
 
-from app import app
-from database import db
-from models.incident import Incident
-from datetime import datetime, timedelta
-import random
+from services.data_management import initialize_system_database
 
 def initialize_database():
-    """Initialize database with sample data"""
-    with app.app_context():
-        print("Initializing SurakshaNetra database...")
+    """Initialize database for operational use"""
+    print("Initializing SurakshaNetra operational environment...")
+    
+    try:
+        # Initialize system using production data management services
+        initialize_system_database()
+        print("System initialization completed successfully!")
         
-        # Check if data already exists
-        existing_count = Incident.query.count()
-        if existing_count > 0:
-            print(f"Database already contains {existing_count} incidents.")
-            print("Database is ready for use.")
-            return
-        
-        print("Setting up initial data...")
-        print("Database initialization complete!")
-        print("SurakshaNetra is ready to use!")
+    except Exception as e:
+        print(f"Initialization failed: {str(e)}")
+        return False
+    
+    return True
 
 if __name__ == '__main__':
     initialize_database()

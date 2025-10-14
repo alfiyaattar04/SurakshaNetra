@@ -41,8 +41,8 @@ npm start
 # Start server
 python app.py
 
-# Reset database
-rm cyber_incidents.db && python seed_data.py
+# Reset system
+rm cyber_incidents.db && python initialize_data.py
 
 # Check API
 curl http://localhost:5000/health

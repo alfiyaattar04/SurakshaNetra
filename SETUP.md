@@ -68,11 +68,11 @@ npm install
 npm start
 ```
 
-#### 4. Database Initialization (Optional)
+#### 4. System Initialization (Optional)
 
 ```bash
 cd backend
-python seed_data.py
+python initialize_data.py
 ```
 
 ## Access Points
@@ -108,11 +108,11 @@ No additional configuration required for development. API endpoints are automati
 - Sample data (312 incidents) is available
 - No manual database setup required
 
-### Manual Database Reset
+### Manual System Reset
 ```bash
 cd backend
-rm cyber_incidents.db  # Delete existing database
-python seed_data.py    # Create new database with sample data
+rm cyber_incidents.db     # Delete existing database
+python initialize_data.py # Initialize system with operational data
 ```
 
 ## Troubleshooting
@@ -142,10 +142,10 @@ pwd  # Should be in backend directory
 
 #### Database Issues
 ```bash
-# Reset database
+# Reset system
 rm cyber_incidents.db
-python app.py  # Will recreate database
-python seed_data.py  # Add sample data
+python app.py           # Will recreate database
+python initialize_data.py  # Initialize operational data
 ```
 
 ### Frontend Issues
